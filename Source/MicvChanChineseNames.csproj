@@ -17,6 +17,7 @@
     <Compile Include="NameCultureData.cs" />
     <Compile Include="NameCultureRender.cs" />
     <Compile Include="NameCultureEngine.cs" />
+    <Compile Include="CulturePicker.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="Assembly-CSharp">

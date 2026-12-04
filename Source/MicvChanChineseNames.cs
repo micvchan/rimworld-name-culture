@@ -33,6 +33,42 @@ namespace MicvChanChineseNames
             Scribe_Values.Look(ref cultureMode, "cultureMode", "mixed");
             Scribe_Values.Look(ref preferredCulture, "preferredCulture", "japanese");
         }
+
+        /// <summary>设置页里点「选择名字文化」。</summary>
+        internal void OpenPicker()
+        {
+            string cur = cultureMode == "single" ? preferredCulture : CultureCatalog.MixedId;
+            Find.WindowStack.Add(new Dialog_PickCulture(cur, ApplyCulture));
+        }
+
+        /// <summary>游戏内改名对话框里点「文化」：直接改全局设置，骰子立刻换那一国的名字。</summary>
+        internal static void OpenPickerFromGame()
+        {
+            ChineseNamesSettings s = ChineseNamesMod.Settings;
+            if (s != null) s.OpenPicker();
+        }
+
+        /// <summary>当前选择的一句标签，给按钮用。</summary>
+        internal static string SnapshotLabel()
+        {
+            ChineseNamesSettings s = ChineseNamesMod.Settings;
+            if (s == null) return CultureCatalog.MixedLabel;
+            return CultureCatalog.Label(s.cultureMode, s.preferredCulture);
+        }
+
+        private void ApplyCulture(string id)
+        {
+            if (id == CultureCatalog.MixedId)
+            {
+                cultureMode = "mixed";
+            }
+            else
+            {
+                cultureMode = "single";
+                preferredCulture = id;
+            }
+            try { Write(); } catch { }
+        }
     }
 
     public class ChineseNamesMod : Mod
@@ -55,14 +91,7 @@ namespace MicvChanChineseNames
 
         public override string SettingsCategory()
         {
-            switch (CultureNameIndex())
-            {
-                case 1: return "名字文化";
-                case 2: return "名前文化";
-                case 3: return "이름 문화";
-                case 4: return "Name Culture";
-                default: return "名字文化";
-            }
+            return CultureCatalog.SettingsCategoryName;
         }
 
         public override void DoSettingsWindowContents(Rect inRect)
@@ -77,11 +106,11 @@ namespace MicvChanChineseNames
             if (Settings.useCultureEngine)
             {
                 list.Label("骰子（随机名按钮）用哪个文化的名字：" + CultureLabel());
-                if (list.ButtonText(showCultureList ? "收起文化清单 ▲" : "选择名字文化 ▼（共 "
+                if (list.ButtonText("选择名字文化（可搜索、可滚动，共 "
                         + (NameCultureEngine.UsableCultureIds().Count + 1) + " 项）"))
-                    showCultureList = !showCultureList;
-                if (showCultureList) DrawCultureList(list, inRect.width - 16f);
-                list.Label("「全球混合」= 每次随机一个文化；点具体国家 = 骰子固定出那一国的名字。");
+                    Settings.OpenPicker();
+                list.Label("「全球混合」= 每次随机一个文化；点具体国家 = 骰子固定出那一国的名字。"
+                    + "\n游戏里给小人改名时，骰子右边也有同一个按钮，不用回这里。");
             }
 
             list.GapLine();
@@ -98,108 +127,10 @@ namespace MicvChanChineseNames
             list.End();
         }
 
-        private static bool showCultureList;
-
-        /// <summary>文化 id → 显示名：[0]简中 [1]繁中 [2]日文 [3]韩文 [4]英文。缺项时回落到 NameCultures/*.txt 的 name=。</summary>
-        private static readonly Dictionary<string, string[]> CultureNames = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
-        {
-            { "arabic",     new[] { "阿拉伯",   "阿拉伯",   "アラビア",     "아랍",       "Arabic" } },
-            { "brazilian",  new[] { "巴西",     "巴西",     "ブラジル",     "브라질",     "Brazilian" } },
-            { "chinese",    new[] { "中国",     "中國",     "中国",         "중국",       "Chinese" } },
-            { "czech",      new[] { "捷克",     "捷克",     "チェコ",       "체코",       "Czech" } },
-            { "dutch",      new[] { "荷兰",     "荷蘭",     "オランダ",     "네덜란드",   "Dutch" } },
-            { "english",    new[] { "英格兰",   "英格蘭",   "イングランド", "잉글랜드",   "English" } },
-            { "filipino",   new[] { "菲律宾",   "菲律賓",   "フィリピン",   "필리핀",     "Filipino" } },
-            { "finnish",    new[] { "芬兰",     "芬蘭",     "フィンランド", "핀란드",     "Finnish" } },
-            { "french",     new[] { "法国",     "法國",     "フランス",     "프랑스",     "French" } },
-            { "german",     new[] { "德国",     "德國",     "ドイツ",       "독일",       "German" } },
-            { "greek",      new[] { "希腊",     "希臘",     "ギリシャ",     "그리스",     "Greek" } },
-            { "hebrew",     new[] { "希伯来",   "希伯來",   "ヘブライ",     "히브리",     "Hebrew" } },
-            { "hungarian",  new[] { "匈牙利",   "匈牙利",   "ハンガリー",   "헝가리",     "Hungarian" } },
-            { "indian",     new[] { "印度",     "印度",     "インド",       "인도",       "Indian" } },
-            { "indonesian", new[] { "印尼",     "印尼",     "インドネシア", "인도네시아", "Indonesian" } },
-            { "italian",    new[] { "意大利",   "義大利",   "イタリア",     "이탈리아",   "Italian" } },
-            { "japanese",   new[] { "日本",     "日本",     "日本",         "일본",       "Japanese" } },
-            { "korean",     new[] { "韩国",     "韓國",     "韓国",         "한국",       "Korean" } },
-            { "mongolian",  new[] { "蒙古",     "蒙古",     "モンゴル",     "몽골",       "Mongolian" } },
-            { "nordic",     new[] { "北欧",     "北歐",     "北欧",         "북유럽",     "Nordic" } },
-            { "persian",    new[] { "波斯",     "波斯",     "ペルシャ",     "페르시아",   "Persian" } },
-            { "polish",     new[] { "波兰",     "波蘭",     "ポーランド",   "폴란드",     "Polish" } },
-            { "portuguese", new[] { "葡萄牙",   "葡萄牙",   "ポルトガル",   "포르투갈",   "Portuguese" } },
-            { "romanian",   new[] { "罗马尼亚", "羅馬尼亞", "ルーマニア",   "루마니아",   "Romanian" } },
-            { "russian",    new[] { "俄罗斯",   "俄羅斯",   "ロシア",       "러시아",     "Russian" } },
-            { "spanish",    new[] { "西班牙",   "西班牙",   "スペイン",     "스페인",     "Spanish" } },
-            { "swahili",    new[] { "斯瓦希里", "史瓦希利", "スワヒリ",     "스와힐리",   "Swahili" } },
-            { "thai",       new[] { "泰国",     "泰國",     "タイ",         "태국",       "Thai" } },
-            { "turkish",    new[] { "土耳其",   "土耳其",   "トルコ",       "터키",       "Turkish" } },
-            { "ukrainian",  new[] { "乌克兰",   "烏克蘭",   "ウクライナ",   "우크라이나", "Ukrainian" } },
-            { "vietnamese", new[] { "越南",     "越南",     "ベトナム",     "베트남",     "Vietnamese" } },
-            { "yoruba",     new[] { "约鲁巴",   "約魯巴",   "ヨルバ",       "요루바",     "Yoruba" } }
-        };
-
-        private static int CultureNameIndex()
-        {
-            string lang = NameCultureEngine.CurrentLanguageFolder;
-            if (string.IsNullOrEmpty(lang)) return 4;
-            if (lang.StartsWith("ChineseTraditional", StringComparison.OrdinalIgnoreCase)) return 1;
-            if (lang.StartsWith("Chinese", StringComparison.OrdinalIgnoreCase)) return 0;
-            if (lang.StartsWith("Japanese", StringComparison.OrdinalIgnoreCase)) return 2;
-            if (lang.StartsWith("Korean", StringComparison.OrdinalIgnoreCase)) return 3;
-            return 4;
-        }
-
-        private static string CultureDisplayName(string id, NameCulture c)
-        {
-            string[] names;
-            if (!string.IsNullOrEmpty(id) && CultureNames.TryGetValue(id, out names) && names != null)
-            {
-                int i = CultureNameIndex();
-                if (i >= 0 && i < names.Length && !string.IsNullOrEmpty(names[i])) return names[i];
-            }
-            if (c != null && !string.IsNullOrEmpty(c.DisplayName)) return c.DisplayName;
-            return id;
-        }
-
         private static string CultureLabel()
         {
-            if (Settings == null) return "全球混合";
-            if (Settings.cultureMode != "single") return "全球混合";
-            NameCulture c = NameCultureDatabase.Get(Settings.preferredCulture);
-            string shown = CultureDisplayName(Settings.preferredCulture, c);
-            return string.IsNullOrEmpty(shown) ? Settings.preferredCulture : shown;
-        }
-
-        /// <summary>文化清单：一次列出全部国家，直接点选，不用循环切换。</summary>
-        private static void DrawCultureList(Listing_Standard list, float width)
-        {
-            List<string> ids = NameCultureEngine.UsableCultureIds();
-            List<string> order = new List<string>();
-            string[] pinned = { "chinese", "japanese", "korean", "english" };
-            foreach (string p in pinned) if (ids.Contains(p)) order.Add(p);
-            foreach (string id in ids) if (!order.Contains(id)) order.Add(id);
-
-            int total = order.Count + 1;                       // 首位是「全球混合」
-            int cols = Mathf.Clamp(Mathf.FloorToInt(width / 150f), 2, 6);
-            int rows = Mathf.CeilToInt(total / (float)cols);
-            float rowH = Text.LineHeight + 4f;
-            Rect area = list.GetRect(rows * rowH + 4f);
-            float colW = (area.width - 4f) / cols;
-
-            for (int i = 0; i < total; i++)
-            {
-                Rect r = new Rect(area.x + (i % cols) * colW, area.y + (i / cols) * rowH, colW - 4f, rowH - 2f);
-                bool isMixed = i == 0;
-                string id = isMixed ? "mixed" : order[i - 1];
-                bool selected = isMixed ? Settings.cultureMode != "single"
-                                        : (Settings.cultureMode == "single" && Settings.preferredCulture == id);
-                string label = isMixed ? "全球混合" : CultureDisplayName(id, NameCultureDatabase.Get(id));
-
-                if (Widgets.ButtonText(r, (selected ? "● " : "○ ") + label))
-                {
-                    if (isMixed) Settings.cultureMode = "mixed";
-                    else { Settings.cultureMode = "single"; Settings.preferredCulture = id; }
-                }
-            }
+            if (Settings == null) return CultureCatalog.MixedLabel;
+            return CultureCatalog.Label(Settings.cultureMode, Settings.preferredCulture);
         }
 
         private static string PreviewText()
