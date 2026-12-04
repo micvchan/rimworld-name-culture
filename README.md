@@ -10,7 +10,7 @@ A RimWorld 1.7 name generator that picks a **single culture per pawn** and write
   - Japanese UI → Han for Chinese/Japanese pools, katakana for other cultures
   - English / other Latin UIs → romanized forms
   - Korean UI → Hangul for the Korean pool (other cultures fall back to romanization for now)
-- 12 culture pools: Chinese, Japanese, Korean, English, French, German, Spanish, Italian, Russian, Nordic, Arabic, Indian.
+- 32 culture pools: Chinese, Japanese, Korean, English, French, German, Spanish, Italian, Russian, Nordic, Arabic, Indian, Dutch, Polish, Turkish, Vietnamese, Brazilian, Swahili, Persian, Greek, Portuguese, Finnish, Hungarian, Czech, Romanian, Ukrainian, Hebrew, Thai, Indonesian, Filipino, Yoruba, Mongolian.
 - The random-name dice in the pawn editor uses the same path, so the setting applies immediately.
 - Culture can be pinned (e.g. always Japanese) or left on “global mix”.
 

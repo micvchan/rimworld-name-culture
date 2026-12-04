@@ -53,6 +53,11 @@ namespace TranslitTest
             }
 
             Console.WriteLine();
+            Console.WriteLine("=== 韩文音译样本 ===");
+            foreach (string n in new[] { "Daniel", "Wilson", "Jennifer", "Christina", "Maximilian", "Weber", "Nguyen", "Ibrahim", "Yusuf", "Sofia", "Anders", "Dmitry", "Ren", "Sato" })
+                Console.WriteLine("  " + n.PadRight(12) + " -> " + NameRenderer.RomanToHangul(n));
+
+            Console.WriteLine();
             Console.WriteLine(fail == 0 ? "自测通过" : "自测失败 " + fail + " 项");
             return fail == 0 ? 0 : 1;
         }
@@ -79,7 +84,18 @@ namespace TranslitTest
             {
                 if (HasHanOrKana(first) || HasHanOrKana(last)) return "英文界面出现汉字/假名";
             }
+            else if (lang == "Korean")
+            {
+                if (c.Script != NameScriptKind.Hangul && !HasHangul(first) && !HasHangul(last))
+                    return "韩文界面外国名没有谚文: " + first + " " + last;
+            }
             return null;
+        }
+
+        private static bool HasHangul(string s)
+        {
+            foreach (char ch in s) if (ch >= '\uAC00' && ch <= '\uD7A3') return true;
+            return false;
         }
 
         private static bool HasLatin(string s)

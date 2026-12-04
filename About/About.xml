@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>[MICVCHAN] 名字文化</name>
+  <name>Name Culture</name>
   <author>micvchan</author>
   <packageId>local.micvchan.chinesenames</packageId>
-  <modVersion>0.3.0</modVersion>
+  <modVersion>0.4.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
@@ -20,40 +20,22 @@
     <li>Ludeon.RimWorld</li>
   </loadAfter>
   <description>
-    让小人名字按「文化」生成，并且用哪种文字写名字跟着游戏语言走。
+    Pawn names are generated from a single culture, and the script they are written
+    in follows the current game language.
 
-    一、姓与名永远同源
-    每个小人先抽一个文化，姓和名都从同一个文化池里取。不会出现
-    「日文名 + 英文姓」「中文姓 + 日文名」这种混搭。
-
-    二、文字随游戏语言
-    - 中文界面 → 全部写成汉字（外国名按读音音译）
-    - 日文界面 → 中/日文化写汉字，其他文化写片假名
-    - 英文界面 → 全部写拉丁字母（日文名写罗马字）
-    - 韩文界面 → 韩国文化写谚文，其他文化暂用罗马字
-
-    三、20 个文化池
-    中文、日文、韩文、英文、法文、德文、西班牙文、意大利文、
-    俄文、北欧、阿拉伯、印度、荷兰、波兰、土耳其、越南、
-    巴西葡语、斯瓦希里（东非）、波斯、希腊。
-
-    四、骰子可选文化
-    选项 → 模组设置 →「切换名字文化」：
-    「全球混合」= 每次随机一个文化；选具体文化 = 骰子固定出那一国的名字。
-    捏人界面的骰子按钮走同一条生成路径，设置立即生效。
-
-    五、覆盖范围
-    新生成的小人（殖民者、访客、袭击者等所有类人生物）、
-    捏人界面/随机名字窗口的骰子、固定背景自带的名字。
-
-    六、兼容
-    旧的「按读音写成汉字」音译模式保留在设置里，默认关闭。
-    老存档里已有的名字不会被批量改写。
-
-    名字池是可编辑的纯文本：模组目录 NameCultures/*.txt，
-    每行 key=value，值写成「原生写法|罗马字」。
-    源码随模组附带在 Source/ 目录，仓库：
-    https://github.com/micvchan/rimworld-name-culture
-    运行日志：E:\RimWorld\_State\chinese_names.log
+    1. Surname and given name always come from the same culture. No Japanese given
+       name with an English surname, no Chinese surname with a Japanese given name.
+    2. Script follows the game language: Chinese UI writes Han characters, Japanese
+       UI writes kanji or katakana, English UI writes romanization, Korean UI writes
+       Hangul (foreign names transliterated by sound).
+    3. 32 culture pools: Chinese, Japanese, Korean, English, French, German, Spanish,
+       Italian, Russian, Nordic, Arabic, Indian, Dutch, Polish, Turkish, Vietnamese,
+       Brazilian, Swahili, Persian, Greek, Portuguese, Finnish, Hungarian, Czech,
+       Romanian, Ukrainian, Hebrew, Thai, Indonesian, Filipino, Yoruba, Mongolian.
+    4. The dice can be pinned to one culture, or left on global mix
+       (Options - Mod settings - switch name culture).
+    5. Pools are plain text: NameCultures/*.txt, one key=value per line, values as
+       native|roman. Source ships in Source/.
+       https://github.com/micvchan/rimworld-name-culture
   </description>
 </ModMetaData>
