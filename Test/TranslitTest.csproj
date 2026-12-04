@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>TranslitTest</AssemblyName>
+    <RootNamespace>TranslitTest</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="CultureTest.cs" />
+    <Compile Include="..\Source\Transliteration.cs" />
+    <Compile Include="..\Source\NameCultureData.cs" />
+    <Compile Include="..\Source\NameCultureRender.cs" />
+  </ItemGroup>
+</Project>
