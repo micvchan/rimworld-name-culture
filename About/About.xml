@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>[MICVCHAN] 中文人名</name>
+  <name>[MICVCHAN] 名字文化</name>
   <author>micvchan</author>
   <packageId>local.micvchan.chinesenames</packageId>
-  <modVersion>0.2.0</modVersion>
+  <modVersion>0.3.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
@@ -11,6 +11,8 @@
     <li>
       <packageId>brrainz.harmony</packageId>
       <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
     </li>
   </modDependencies>
   <loadAfter>
@@ -18,28 +20,40 @@
     <li>Ludeon.RimWorld</li>
   </loadAfter>
   <description>
-    把 1.7（Waylith）小人名字的「读音」写成简体汉字，不把所有人变成中国人：
+    让小人名字按「文化」生成，并且用哪种文字写名字跟着游戏语言走。
 
-    1. 英文/西文名 → 西文译名用字，如 Frankie → 弗兰基、Caruana → 卡鲁阿纳、
-       Samantha → 萨曼莎。
-    2. 日文罗马字名 → 日式汉字名，如 Ayaka → 绫香、Mayumi → 真由美、
-       Sakura → 樱、Ryota → 凉太。
-    3. 其他语种按各自拼写读音转写（Sven → 斯文、Klaus → 克劳斯）。
+    一、姓与名永远同源
+    每个小人先抽一个文化，姓和名都从同一个文化池里取。不会出现
+    「日文名 + 英文姓」「中文姓 + 日文名」这种混搭。
 
-    只做读音转写，不套百家姓、不改姓名结构；名字仍是「名 姓」的顺序。
+    二、文字随游戏语言
+    - 中文界面 → 全部写成汉字（外国名按读音音译）
+    - 日文界面 → 中/日文化写汉字，其他文化写片假名
+    - 英文界面 → 全部写拉丁字母（日文名写罗马字）
+    - 韩文界面 → 韩国文化写谚文，其他文化暂用罗马字
 
-    覆盖范围：
-    - 新生成的小人（殖民者、访客、袭击者等所有类人生物）；
-    - 捏人界面 / 随机名字窗口的骰子按钮（与正常生成走同一个
-      PawnBioAndNameGenerator.GeneratePawnName）；
-    - 载入存档时，玩家殖民地里仍是英文名的小人；
-    - 如果存档里还留着 0.1.0 版误改的中国名，会按
-      E:\RimWorld\_State\chinese_rename.log 的旧名对照自动换回音译名。
+    三、20 个文化池
+    中文、日文、韩文、英文、法文、德文、西班牙文、意大利文、
+    俄文、北欧、阿拉伯、印度、荷兰、波兰、土耳其、越南、
+    巴西葡语、斯瓦希里（东非）、波斯、希腊。
 
-    以上各项都能在「选项 → 模组设置 → [MICVCHAN] 中文人名」里单独开关。
+    四、骰子可选文化
+    选项 → 模组设置 →「切换名字文化」：
+    「全球混合」= 每次随机一个文化；选具体文化 = 骰子固定出那一国的名字。
+    捏人界面的骰子按钮走同一条生成路径，设置立即生效。
+
+    五、覆盖范围
+    新生成的小人（殖民者、访客、袭击者等所有类人生物）、
+    捏人界面/随机名字窗口的骰子、固定背景自带的名字。
+
+    六、兼容
+    旧的「按读音写成汉字」音译模式保留在设置里，默认关闭。
+    老存档里已有的名字不会被批量改写。
+
+    名字池是可编辑的纯文本：模组目录 NameCultures/*.txt，
+    每行 key=value，值写成「原生写法|罗马字」。
+    源码随模组附带在 Source/ 目录，仓库：
+    https://github.com/micvchan/rimworld-name-culture
     运行日志：E:\RimWorld\_State\chinese_names.log
-    改名记录：E:\RimWorld\_State\chinese_translit.log
-
-    可逆：停用本模组即恢复原版名字生成。
   </description>
 </ModMetaData>

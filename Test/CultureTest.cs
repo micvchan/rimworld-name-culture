@@ -28,7 +28,7 @@ namespace TranslitTest
                     c.Id, c.DisplayName, c.Script, c.Last.Count, c.FirstMale.Count, c.FirstFemale.Count, ok ? "OK" : "缺失"));
                 if (!ok) fail++;
             }
-            if (NameCultureDatabase.All.Count != 12) fail++;
+            if (NameCultureDatabase.All.Count < 20) fail++;
 
             string[] langs = { "ChineseSimplified", "ChineseTraditional", "Japanese", "Korean", "English" };
             foreach (string lang in langs)
