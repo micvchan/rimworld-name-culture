@@ -1,7 +1,7 @@
-# 编译 [MICVCHAN] 中文人名，并安装到 E:\RimWorld\1.7\Mods\MICVCHAN_ChineseNames
+﻿# 编译 [MICVCHAN] 中文人名，并安装到 E:\RimWorld\1.7\Mods\MICVCHAN_ChineseNames
 param(
   [string]$GameRoot = 'E:\RimWorld\1.7',
-  [string]$ProjectRoot = 'E:\RimWorld\ModsDev\MicvChanChineseNames',
+  [string]$ProjectRoot = 'E:\RimWorldDev\ModsDev\MicvChanChineseNames',
   [string]$HarmonyDll = 'E:\Steam\steamapps\workshop\content\294100\2009463077\1.7\Assemblies\0Harmony.dll',
   [string]$DotnetRoot = 'C:\Users\MicV\.dotnet-sdk10',
   [string]$OutFile = ''
