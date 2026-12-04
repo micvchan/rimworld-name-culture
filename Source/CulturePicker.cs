@@ -58,6 +58,18 @@ namespace MicvChanChineseNames
         private static readonly string[] SearchHints    = { "搜索国家 / 文化…", "搜尋國家 / 文化…", "国・文化を検索…", "국가 / 문화 검색…", "Search country / culture…" };
         private static readonly string[] NoMatchTexts   = { "没有匹配的文化", "沒有匹配的文化", "一致する文化がない", "일치하는 문화 없음", "No matching culture" };
         private static readonly string[] CloseTexts     = { "关闭",       "關閉",       "閉じる",         "닫기",         "Close" };
+        private static readonly string[] ScopedNotices  = {
+            "只影响这一次改名：点骰子会用这里选的文化，全局默认不变。",
+            "只影響這一次改名：點骰子會用這裡選的文化，全域預設不變。",
+            "この改名にだけ適用：サイコロはここで選んだ文化を使い、全体の既定は変えない。",
+            "이번 개명에만 적용: 주사위는 여기서 고른 문화를 쓰고 전역 기본값은 그대로다.",
+            "Applies to this rename only; the global default is unchanged."
+        };
+        private static readonly string[] GlobalToggles  = {
+            "同时设为全局默认", "同時設為全域預設", "全体の既定にもする", "전역 기본값으로도 설정", "Also set as global default"
+        };
+        private static readonly string[] ScopedPrefixes = { "本次：", "本次：", "今回：", "이번：", "This: " };
+        private static readonly string[] GlobalPrefixes = { "文化：", "文化：", "文化：", "문화：", "Culture: " };
 
         public static int LanguageIndex()
         {
@@ -83,6 +95,10 @@ namespace MicvChanChineseNames
         public static string SearchHint { get { return Pick(SearchHints, "Search…"); } }
         public static string NoMatchText { get { return Pick(NoMatchTexts, "No matching culture"); } }
         public static string CloseText { get { return Pick(CloseTexts, "Close"); } }
+        public static string ScopedNotice { get { return Pick(ScopedNotices, "Applies to this rename only."); } }
+        public static string GlobalToggleLabel { get { return Pick(GlobalToggles, "Also set as global default"); } }
+        public static string ScopedPrefix { get { return Pick(ScopedPrefixes, "This: "); } }
+        public static string GlobalPrefix { get { return Pick(GlobalPrefixes, "Culture: "); } }
 
         public static string DisplayName(string id, NameCulture c)
         {
@@ -141,14 +157,23 @@ namespace MicvChanChineseNames
             public string Label;
         }
 
-        private readonly Action<string> onPick;
+        private readonly Action<string, bool> onPick;
+        private readonly string notice;
+        private readonly bool showGlobalToggle;
+        private bool applyGlobally;
         private string search = string.Empty;
         private string current;
         private Vector2 scroll;
 
-        public Dialog_PickCulture(string current, Action<string> onPick)
+        /// <param name="current">当前选中的文化 id，"mixed" 表示全球混合。</param>
+        /// <param name="notice">列表上方的一行提示；null 表示不显示。</param>
+        /// <param name="showGlobalToggle">是否显示「同时设为全局默认」勾选框。</param>
+        /// <param name="onPick">选中回调：文化 id + 是否同时写全局。</param>
+        public Dialog_PickCulture(string current, string notice, bool showGlobalToggle, Action<string, bool> onPick)
         {
             this.current = string.IsNullOrEmpty(current) ? CultureCatalog.MixedId : current;
+            this.notice = notice;
+            this.showGlobalToggle = showGlobalToggle;
             this.onPick = onPick;
             forcePause = true;
             absorbInputAroundWindow = true;
@@ -158,15 +183,29 @@ namespace MicvChanChineseNames
             doCloseX = false;
         }
 
-        public override Vector2 InitialSize { get { return new Vector2(440f, 620f); } }
+        public override Vector2 InitialSize { get { return new Vector2(460f, 640f); } }
 
         public override void DoWindowContents(Rect inRect)
         {
-            Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 34f), CultureCatalog.PickerTitle);
-            Text.Font = GameFont.Small;
+            float y = inRect.y;
 
-            Rect searchRect = new Rect(inRect.x, inRect.y + 40f, inRect.width, 28f);
+            Text.Font = GameFont.Medium;
+            Widgets.Label(new Rect(inRect.x, y, inRect.width, 34f), CultureCatalog.PickerTitle);
+            Text.Font = GameFont.Small;
+            y += 38f;
+
+            if (!string.IsNullOrEmpty(notice))
+            {
+                Text.Font = GameFont.Tiny;
+                Color oldNotice = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, 0.6f);
+                Widgets.Label(new Rect(inRect.x, y, inRect.width, 22f), notice);
+                GUI.color = oldNotice;
+                Text.Font = GameFont.Small;
+                y += 24f;
+            }
+
+            Rect searchRect = new Rect(inRect.x, y, inRect.width, 28f);
             GUI.SetNextControlName("MicvCultureSearchField");
             search = Widgets.TextField(searchRect, search);
             if (string.IsNullOrEmpty(search))
@@ -176,9 +215,10 @@ namespace MicvChanChineseNames
                 Widgets.Label(new Rect(searchRect.x + 8f, searchRect.y, searchRect.width - 16f, searchRect.height), CultureCatalog.SearchHint);
                 GUI.color = old;
             }
+            y += 36f;
 
             float bottomBar = 36f;
-            Rect outer = new Rect(inRect.x, searchRect.yMax + 8f, inRect.width, inRect.yMax - searchRect.yMax - 8f - bottomBar);
+            Rect outer = new Rect(inRect.x, y, inRect.width, inRect.yMax - y - bottomBar);
             List<Row> rows = BuildRows();
 
             if (rows.Count == 0)
@@ -197,7 +237,7 @@ namespace MicvChanChineseNames
                     if (Widgets.ButtonText(r, (selected ? "● " : "○ ") + rows[i].Label))
                     {
                         current = rows[i].Id;
-                        if (onPick != null) onPick(rows[i].Id);
+                        if (onPick != null) onPick(rows[i].Id, applyGlobally);
                         Close();
                         return;
                     }
@@ -205,7 +245,13 @@ namespace MicvChanChineseNames
                 Widgets.EndScrollView();
             }
 
-            Rect closeRect = new Rect(inRect.xMax - 120f, inRect.yMax - 30f, 120f, 30f);
+            float bottomY = inRect.yMax - 30f;
+            if (showGlobalToggle)
+            {
+                Rect toggleRect = new Rect(inRect.x, bottomY, inRect.width - 130f, 30f);
+                Widgets.CheckboxLabeled(toggleRect, CultureCatalog.GlobalToggleLabel, ref applyGlobally);
+            }
+            Rect closeRect = new Rect(inRect.xMax - 120f, bottomY, 120f, 30f);
             if (Widgets.ButtonText(closeRect, CultureCatalog.CloseText)) Close();
         }
 
@@ -244,6 +290,9 @@ namespace MicvChanChineseNames
         private const float ExtraWidth = 124f;
         private static readonly ConditionalWeakTable<object, object> widened = new ConditionalWeakTable<object, object>();
 
+        /// <summary>当前正在绘制的改名对话框，供行内按钮取父窗口引用。</summary>
+        internal static Dialog_NamePawn Current;
+
         private static bool Prepare()
         {
             if (AccessTools.Method(typeof(Dialog_NamePawn), "DoWindowContents") == null)
@@ -252,6 +301,11 @@ namespace MicvChanChineseNames
                 return false;
             }
             return true;
+        }
+
+        private static void Prefix(Dialog_NamePawn __instance)
+        {
+            Current = __instance;
         }
 
         private static void Postfix(Dialog_NamePawn __instance)
@@ -265,6 +319,10 @@ namespace MicvChanChineseNames
                 size.x += ExtraWidth;
                 tr.Field("size").SetValue(size);
                 widened.Add(__instance, new object());
+
+                // 新开的改名窗口从全局默认开始，不继承上一次的临时选择
+                NameCultureOverride.Reset();
+
                 Bootstrap.Trace("改名窗口加宽 " + ExtraWidth + "px");
             }
             catch (Exception e) { Bootstrap.Trace("加宽改名窗口失败: " + e.Message); }
@@ -278,7 +336,7 @@ namespace MicvChanChineseNames
     [HarmonyPatch]
     public static class Patch_NameContext_CultureButton
     {
-        private const float ButtonWidth = 112f;
+        private const float ButtonWidth = 120f;
 
         private static bool Prepare()
         {
@@ -313,10 +371,26 @@ namespace MicvChanChineseNames
                 RectDivider divider = (RectDivider)divObj;
                 Rect rect = divider.NewCol(ButtonWidth);
 
-                string label = ChineseNamesSettings.SnapshotLabel();
-                if (Widgets.ButtonText(rect, "文化：" + label))
+                string fallback = ChineseNamesSettings.SnapshotLabel();
+                bool scoped = NameCultureOverride.HasValue;
+                string prefix = scoped ? CultureCatalog.ScopedPrefix : CultureCatalog.GlobalPrefix;
+                string label = NameCultureOverride.Label(fallback);
+
+                if (Widgets.ButtonText(rect, prefix + label))
                 {
-                    ChineseNamesSettings.OpenPickerFromGame();
+                    Dialog_NamePawn dialog = Patch_DialogNamePawn_Widen.Current;
+                    string start = NameCultureOverride.Current ?? ChineseNamesSettings.CurrentId();
+
+                    Find.WindowStack.Add(new Dialog_PickCulture(
+                        start,
+                        CultureCatalog.ScopedNotice,
+                        true,
+                        delegate(string id, bool globalDefault)
+                        {
+                            NameCultureOverride.Set(dialog, id);
+                            if (globalDefault && ChineseNamesMod.Settings != null)
+                                ChineseNamesMod.Settings.ApplyCulture(id);
+                        }));
                 }
             }
             catch (Exception e) { Bootstrap.Trace("改名窗口文化按钮异常: " + e.Message); }

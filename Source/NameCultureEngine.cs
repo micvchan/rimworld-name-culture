@@ -38,6 +38,18 @@ namespace MicvChanChineseNames
 
         public static NameCulture PickCulture()
         {
+            // 改名对话框里临时选的文化：只对当前这次改名生效，不读全局设置
+            string scoped = NameCultureOverride.Current;
+            if (!string.IsNullOrEmpty(scoped))
+            {
+                if (scoped != NameCultureOverride.MixedId)
+                {
+                    NameCulture only = NameCultureDatabase.Get(scoped);
+                    if (only != null && only.IsUsable) return only;
+                }
+                return PickRandomCulture();
+            }
+
             ChineseNamesSettings s = ChineseNamesMod.Settings;
             string mode = s != null ? s.cultureMode : "mixed";
             if (mode == "single" && s != null)
@@ -46,6 +58,11 @@ namespace MicvChanChineseNames
                 if (fixedC != null && fixedC.IsUsable) return fixedC;
             }
 
+            return PickRandomCulture();
+        }
+
+        private static NameCulture PickRandomCulture()
+        {
             List<NameCulture> pool = new List<NameCulture>();
             foreach (NameCulture c in NameCultureDatabase.All) if (c.IsUsable) pool.Add(c);
             if (pool.Count == 0) return null;
@@ -93,6 +110,69 @@ namespace MicvChanChineseNames
             if (string.IsNullOrEmpty(f)) f = "Unnamed";
             if (string.IsNullOrEmpty(l)) return new NameTriple(f, f, "");
             return new NameTriple(f, f, l);
+        }
+    }
+
+    /// <summary>
+    /// 改名对话框里的临时文化：只对当前这一次改名生效，不写进全局设置。
+    /// 窗口一关就失效（靠 WindowStack 里还在不在来判断）。
+    /// </summary>
+    public static class NameCultureOverride
+    {
+        public const string MixedId = "mixed";
+
+        private static Window owner;
+        private static string cultureId;
+
+        public static void Set(Window window, string id)
+        {
+            owner = window;
+            cultureId = string.IsNullOrEmpty(id) ? null : id;
+        }
+
+        public static void Reset()
+        {
+            owner = null;
+            cultureId = null;
+        }
+
+        /// <summary>当前有效的临时文化；null 表示没有，按全局设置走。</summary>
+        public static string Current
+        {
+            get
+            {
+                if (owner == null || string.IsNullOrEmpty(cultureId)) return null;
+                try
+                {
+                    if (Find.WindowStack == null || Find.WindowStack.Windows == null
+                        || !Find.WindowStack.Windows.Contains(owner))
+                    {
+                        owner = null;
+                        cultureId = null;
+                        return null;
+                    }
+                }
+                catch
+                {
+                    owner = null;
+                    cultureId = null;
+                    return null;
+                }
+                return cultureId;
+            }
+        }
+
+        public static bool HasValue
+        {
+            get { return !string.IsNullOrEmpty(Current); }
+        }
+
+        public static string Label(string fallback)
+        {
+            string id = Current;
+            if (string.IsNullOrEmpty(id)) return fallback;
+            if (id == MixedId) return CultureCatalog.MixedLabel;
+            return CultureCatalog.DisplayName(id, NameCultureDatabase.Get(id));
         }
     }
 }

@@ -34,11 +34,14 @@ namespace MicvChanChineseNames
             Scribe_Values.Look(ref preferredCulture, "preferredCulture", "japanese");
         }
 
-        /// <summary>设置页里点「选择名字文化」。</summary>
+        /// <summary>设置页里点「选择名字文化」：这里改的是全局默认。</summary>
         internal void OpenPicker()
         {
             string cur = cultureMode == "single" ? preferredCulture : CultureCatalog.MixedId;
-            Find.WindowStack.Add(new Dialog_PickCulture(cur, ApplyCulture));
+            Find.WindowStack.Add(new Dialog_PickCulture(cur, null, false, delegate(string id, bool globalDefault)
+            {
+                ApplyCulture(id);
+            }));
         }
 
         /// <summary>游戏内改名对话框里点「文化」：直接改全局设置，骰子立刻换那一国的名字。</summary>
@@ -56,7 +59,16 @@ namespace MicvChanChineseNames
             return CultureCatalog.Label(s.cultureMode, s.preferredCulture);
         }
 
-        private void ApplyCulture(string id)
+        /// <summary>当前全局默认的文化 id，"mixed" 表示混合。</summary>
+        internal static string CurrentId()
+        {
+            ChineseNamesSettings s = ChineseNamesMod.Settings;
+            if (s == null) return CultureCatalog.MixedId;
+            if (s.cultureMode == "single" && !string.IsNullOrEmpty(s.preferredCulture)) return s.preferredCulture;
+            return CultureCatalog.MixedId;
+        }
+
+        internal void ApplyCulture(string id)
         {
             if (id == CultureCatalog.MixedId)
             {
