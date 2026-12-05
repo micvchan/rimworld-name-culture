@@ -111,40 +111,37 @@ namespace MicvChanChineseNames
             Listing_Standard list = new Listing_Standard();
             list.Begin(inRect);
 
-            list.CheckboxLabeled("按文化生成名字（姓与名同文化）", ref Settings.useCultureEngine,
-                "每个小人先抽一个文化，姓和名都从同一个文化池取，不会出现日文名配英文姓。"
-                + "\n名字用哪种文字写，跟着游戏语言走：中文界面写汉字，日文界面写日文，英文界面写拉丁字母。");
+            list.CheckboxLabeled(UiText.T("settings.enable"), ref Settings.useCultureEngine,
+                UiText.T("settings.enable.tip"));
 
             if (Settings.useCultureEngine)
             {
-                list.Label("骰子（随机名按钮）用哪个文化的名字：" + CultureLabel());
-                if (list.ButtonText("选择名字文化（可搜索、可滚动，共 "
-                        + (NameCultureEngine.UsableCultureIds().Count + 1) + " 项）"))
+                list.Label(UiText.F("settings.dice", CultureLabel()));
+                if (list.ButtonText(UiText.F("settings.pickButton", NameCultureEngine.UsableCultureIds().Count + 1)))
                     Settings.OpenPicker();
-                list.Label("「全国混用」= 每次随机一个文化；点具体国家 = 骰子固定出那一国的名字。"
-                    + "\n游戏里给小人改名时，骰子右边也有同一个按钮，不用回这里。");
+                list.Label(UiText.F("settings.dice.tip", CultureCatalog.MixedLabel));
             }
 
             list.GapLine();
             Text.Font = GameFont.Tiny;
             Color noteColor = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, 0.72f);
-            list.Label(CultureCatalog.NotesTitle);
-            list.Label(CultureCatalog.NotesBody);
+            list.Label(UiText.T("notes.title"));
+            list.Label(UiText.T("notes.body"));
             GUI.color = noteColor;
             Text.Font = GameFont.Small;
 
             list.GapLine();
-            list.Label("兼容模式（旧的读音音译，默认关闭）：");
-            list.CheckboxLabeled("新生成的小人：名字按读音写成汉字", ref Settings.convertGenerated,
-                "仅当上面的文化引擎关闭时生效：Frankie → 弗兰基、Ayaka → 绫香。");
-            list.CheckboxLabeled("载入存档时：把仍是英文名的小人按读音音译", ref Settings.convertExisting,
-                "只处理玩家殖民地的小人，只动含拉丁字母的名字；每处改动记录到 _State\\chinese_translit.log。");
-            list.CheckboxLabeled("把上一版误改成的中国名换回音译名", ref Settings.undoLegacy,
-                "读取 _State\\chinese_rename.log 里的旧名对照，把「江世杰」这类换成「克里斯托夫」这类。");
+            list.Label(UiText.T("settings.compatHeader"));
+            list.CheckboxLabeled(UiText.T("compat.gen"), ref Settings.convertGenerated,
+                UiText.T("compat.gen.tip"));
+            list.CheckboxLabeled(UiText.T("compat.load"), ref Settings.convertExisting,
+                UiText.T("compat.load.tip"));
+            list.CheckboxLabeled(UiText.T("compat.undo"), ref Settings.undoLegacy,
+                UiText.T("compat.undo.tip"));
 
             list.GapLine();
-            list.Label("当前语言下会写成：" + PreviewText());
+            list.Label(UiText.F("settings.preview", PreviewText()));
             list.End();
         }
 
@@ -160,10 +157,10 @@ namespace MicvChanChineseNames
             {
                 Name sample = NameCultureEngine.BuildName(Gender.Male, null, NameCultureEngine.CurrentLanguageFolder);
                 Name sampleF = NameCultureEngine.BuildName(Gender.Female, null, NameCultureEngine.CurrentLanguageFolder);
-                if (sample == null) return "（文化名字库未载入）";
+                if (sample == null) return UiText.T("settings.noData");
                 return sample.ToStringFull.Trim() + " / " + sampleF.ToStringFull.Trim();
             }
-            catch (Exception e) { return "（生成示例失败：" + e.Message + "）"; }
+            catch (Exception e) { return UiText.F("settings.previewFail", e.Message); }
         }
     }
 

@@ -9,106 +9,68 @@ using Verse;
 namespace MicvChanChineseNames
 {
     /// <summary>
-    /// 文化目录：显示名跟着游戏语言走。
+    /// 文化目录：显示名跟着游戏语言走，覆盖游戏支持的 11 种语言。
     /// 模组设置页和游戏内的「改名」对话框共用这里的文案，避免两边不一致。
     /// </summary>
     public static class CultureCatalog
     {
         public const string MixedId = "mixed";
 
-        /// <summary>文化 id → 显示名：[0]简中 [1]繁中 [2]日文 [3]韩文 [4]英文。缺项回落到 NameCultures/*.txt 的 name=。</summary>
+        /// <summary>
+        /// 文化 id → 显示名。
+        /// 每一行 11 列，顺序与 UiText 一致：简中 繁中 日 韩 英 法 德 西 波 葡(巴) 俄。
+        /// 缺项回落到 NameCultures/*.txt 的 name=。
+        /// </summary>
         private static readonly Dictionary<string, string[]> Names = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
-            { "arabic",     new[] { "阿拉伯",   "阿拉伯",   "アラビア",     "아랍",       "Arabic" } },
-            { "brazilian",  new[] { "巴西",     "巴西",     "ブラジル",     "브라질",     "Brazilian" } },
-            { "chinese",    new[] { "中国",     "中國",     "中国",         "중국",       "Chinese" } },
-            { "czech",      new[] { "捷克",     "捷克",     "チェコ",       "체코",       "Czech" } },
-            { "dutch",      new[] { "荷兰",     "荷蘭",     "オランダ",     "네덜란드",   "Dutch" } },
-            { "english",    new[] { "英格兰",   "英格蘭",   "イングランド", "잉글랜드",   "English" } },
-            { "filipino",   new[] { "菲律宾",   "菲律賓",   "フィリピン",   "필리핀",     "Filipino" } },
-            { "finnish",    new[] { "芬兰",     "芬蘭",     "フィンランド", "핀란드",     "Finnish" } },
-            { "french",     new[] { "法国",     "法國",     "フランス",     "프랑스",     "French" } },
-            { "german",     new[] { "德国",     "德國",     "ドイツ",       "독일",       "German" } },
-            { "greek",      new[] { "希腊",     "希臘",     "ギリシャ",     "그리스",     "Greek" } },
-            { "hebrew",     new[] { "希伯来",   "希伯來",   "ヘブライ",     "히브리",     "Hebrew" } },
-            { "hungarian",  new[] { "匈牙利",   "匈牙利",   "ハンガリー",   "헝가리",     "Hungarian" } },
-            { "indian",     new[] { "印度",     "印度",     "インド",       "인도",       "Indian" } },
-            { "indonesian", new[] { "印尼",     "印尼",     "インドネシア", "인도네시아", "Indonesian" } },
-            { "italian",    new[] { "意大利",   "義大利",   "イタリア",     "이탈리아",   "Italian" } },
-            { "japanese",   new[] { "日本",     "日本",     "日本",         "일본",       "Japanese" } },
-            { "korean",     new[] { "韩国",     "韓國",     "韓国",         "한국",       "Korean" } },
-            { "mongolian",  new[] { "蒙古",     "蒙古",     "モンゴル",     "몽골",       "Mongolian" } },
-            { "nordic",     new[] { "北欧",     "北歐",     "北欧",         "북유럽",     "Nordic" } },
-            { "persian",    new[] { "波斯",     "波斯",     "ペルシャ",     "페르시아",   "Persian" } },
-            { "polish",     new[] { "波兰",     "波蘭",     "ポーランド",   "폴란드",     "Polish" } },
-            { "portuguese", new[] { "葡萄牙",   "葡萄牙",   "ポルトガル",   "포르투갈",   "Portuguese" } },
-            { "romanian",   new[] { "罗马尼亚", "羅馬尼亞", "ルーマニア",   "루마니아",   "Romanian" } },
-            { "russian",    new[] { "俄罗斯",   "俄羅斯",   "ロシア",       "러시아",     "Russian" } },
-            { "spanish",    new[] { "西班牙",   "西班牙",   "スペイン",     "스페인",     "Spanish" } },
-            { "swahili",    new[] { "斯瓦希里", "史瓦希利", "スワヒリ",     "스와힐리",   "Swahili" } },
-            { "thai",       new[] { "泰国",     "泰國",     "タイ",         "태국",       "Thai" } },
-            { "turkish",    new[] { "土耳其",   "土耳其",   "トルコ",       "터키",       "Turkish" } },
-            { "ukrainian",  new[] { "乌克兰",   "烏克蘭",   "ウクライナ",   "우크라이나", "Ukrainian" } },
-            { "vietnamese", new[] { "越南",     "越南",     "ベトナム",     "베트남",     "Vietnamese" } },
-            { "yoruba",     new[] { "约鲁巴",   "約魯巴",   "ヨルバ",       "요루바",     "Yoruba" } }
-        };
-
-        private static readonly string[] MixedLabels    = { "全国混用",   "全國混用",   "各国混用",       "여러 국가 혼용", "Multi-country mix" };
-        private static readonly string[] PickerTitles   = { "选择名字文化", "選擇名字文化", "名前文化を選ぶ", "이름 문화 선택", "Choose name culture" };
-        private static readonly string[] SearchHints    = { "搜索国家 / 文化…", "搜尋國家 / 文化…", "国・文化を検索…", "국가 / 문화 검색…", "Search country / culture…" };
-        private static readonly string[] NoMatchTexts   = { "没有匹配的文化", "沒有匹配的文化", "一致する文化がない", "일치하는 문화 없음", "No matching culture" };
-        private static readonly string[] CloseTexts     = { "关闭",       "關閉",       "閉じる",         "닫기",         "Close" };
-        private static readonly string[] ScopedNotices  = {
-            "只影响这一次改名：点骰子会用这里选的文化，全局默认不变。",
-            "只影響這一次改名：點骰子會用這裡選的文化，全域預設不變。",
-            "この改名にだけ適用：サイコロはここで選んだ文化を使い、全体の既定は変えない。",
-            "이번 개명에만 적용: 주사위는 여기서 고른 문화를 쓰고 전역 기본값은 그대로다.",
-            "Applies to this rename only; the global default is unchanged."
-        };
-        private static readonly string[] GlobalToggles  = {
-            "同时设为全局默认", "同時設為全域預設", "全体の既定にもする", "전역 기본값으로도 설정", "Also set as global default"
-        };
-        private static readonly string[] ScopedPrefixes = { "本次：", "本次：", "今回：", "이번：", "This: " };
-        private static readonly string[] GlobalPrefixes = { "文化：", "文化：", "文化：", "문화：", "Culture: " };
-        private static readonly string[] NotesTitles     = { "注意事项", "注意事項", "注意", "주의", "Notes" };
-        private static readonly string[] NotesBodies     = {
-            "· 改名窗口里的「文化」按钮只管这一次改名：骰子照你选的文化出名字，全局默认不变。\n· 只有勾了「同时设为全局默认」，才会写进全局，之后所有新生成的小人都用那一国。\n· 平时显示「全国混用」= 每次从各国随机取一个文化。",
-            "· 改名視窗裡的「文化」按鈕只管這一次改名：骰子照你選的文化出名字，全域預設不變。\n· 只有勾了「同時設為全域預設」，才會寫進全域，之後所有新生成的小人都用那一國。\n· 平時顯示「全國混用」= 每次從各國隨機取一個文化。",
-            "・改名画面の「文化」ボタンは今回の改名にだけ効く。サイコロは選んだ文化で名前を出し、全体の既定は変わらない。\n・「全体の既定にもする」を入れたときだけ全体設定に書き込まれ、以後の小人はすべてその国になる。\n・通常表示の「各国混用」は毎回ランダムに一国を選ぶ。",
-            "· 개명 창의 「문화」 버튼은 이번 개명에만 적용된다. 주사위는 고른 문화로 이름을 만들고 전역 기본값은 그대로다.\n· 「전역 기본값으로도 설정」을 체크해야 전역에 저장되고, 이후 모든 폰이 그 나라를 쓴다.\n· 평소 표시되는 「여러 국가 혼용」은 매번 무작위로 한 나라를 고른다.",
-            "· The Culture button in the rename dialog affects that rename only: the dice use the culture you picked and the global default stays as it is.\n· Only ticking \"Also set as global default\" writes it globally, and every pawn generated afterwards uses that country.\n· \"Multi-country mix\" means one culture is drawn at random each time."
+            { "arabic",     new[] { "阿拉伯", "阿拉伯", "アラビア", "아랍", "Arabic", "arabe", "arabisch", "árabe", "arabski", "árabe", "арабский" } },
+            { "brazilian",  new[] { "巴西", "巴西", "ブラジル", "브라질", "Brazilian", "brésilien", "brasilianisch", "brasileño", "brazylijski", "brasileiro", "бразильский" } },
+            { "chinese",    new[] { "中国", "中國", "中国", "중국", "Chinese", "chinois", "chinesisch", "chino", "chiński", "chinês", "китайский" } },
+            { "czech",      new[] { "捷克", "捷克", "チェコ", "체코", "Czech", "tchèque", "tschechisch", "checo", "czeski", "tcheco", "чешский" } },
+            { "dutch",      new[] { "荷兰", "荷蘭", "オランダ", "네덜란드", "Dutch", "néerlandais", "niederländisch", "neerlandés", "holenderski", "holandês", "нидерландский" } },
+            { "english",    new[] { "英格兰", "英格蘭", "イングランド", "잉글랜드", "English", "anglais", "englisch", "inglés", "angielski", "inglês", "английский" } },
+            { "filipino",   new[] { "菲律宾", "菲律賓", "フィリピン", "필리핀", "Filipino", "philippin", "philippinisch", "filipino", "filipiński", "filipino", "филиппинский" } },
+            { "finnish",    new[] { "芬兰", "芬蘭", "フィンランド", "핀란드", "Finnish", "finnois", "finnisch", "finlandés", "fiński", "finlandês", "финский" } },
+            { "french",     new[] { "法国", "法國", "フランス", "프랑스", "French", "français", "französisch", "francés", "francuski", "francês", "французский" } },
+            { "german",     new[] { "德国", "德國", "ドイツ", "독일", "German", "allemand", "deutsch", "alemán", "niemiecki", "alemão", "немецкий" } },
+            { "greek",      new[] { "希腊", "希臘", "ギリシャ", "그리스", "Greek", "grec", "griechisch", "griego", "grecki", "grego", "греческий" } },
+            { "hebrew",     new[] { "希伯来", "希伯來", "ヘブライ", "히브리", "Hebrew", "hébreu", "hebräisch", "hebreo", "hebrajski", "hebraico", "иврит" } },
+            { "hungarian",  new[] { "匈牙利", "匈牙利", "ハンガリー", "헝가리", "Hungarian", "hongrois", "ungarisch", "húngaro", "węgierski", "húngaro", "венгерский" } },
+            { "indian",     new[] { "印度", "印度", "インド", "인도", "Indian", "indien", "indisch", "indio", "indyjski", "indiano", "индийский" } },
+            { "indonesian", new[] { "印尼", "印尼", "インドネシア", "인도네시아", "Indonesian", "indonésien", "indonesisch", "indonesio", "indonezyjski", "indonésio", "индонезийский" } },
+            { "italian",    new[] { "意大利", "義大利", "イタリア", "이탈리아", "Italian", "italien", "italienisch", "italiano", "włoski", "italiano", "итальянский" } },
+            { "japanese",   new[] { "日本", "日本", "日本", "일본", "Japanese", "japonais", "japanisch", "japonés", "japoński", "japonês", "японский" } },
+            { "korean",     new[] { "韩国", "韓國", "韓国", "한국", "Korean", "coréen", "koreanisch", "coreano", "koreański", "coreano", "корейский" } },
+            { "mongolian",  new[] { "蒙古", "蒙古", "モンゴル", "몽골", "Mongolian", "mongol", "mongolisch", "mongol", "mongolski", "mongol", "монгольский" } },
+            { "nordic",     new[] { "北欧", "北歐", "北欧", "북유럽", "Nordic", "nordique", "nordisch", "nórdico", "nordycki", "nórdico", "скандинавский" } },
+            { "persian",    new[] { "波斯", "波斯", "ペルシャ", "페르시아", "Persian", "persan", "persisch", "persa", "perski", "persa", "персидский" } },
+            { "polish",     new[] { "波兰", "波蘭", "ポーランド", "폴란드", "Polish", "polonais", "polnisch", "polaco", "polski", "polonês", "польский" } },
+            { "portuguese", new[] { "葡萄牙", "葡萄牙", "ポルトガル", "포르투갈", "Portuguese", "portugais", "portugiesisch", "portugués", "portugalski", "português", "португальский" } },
+            { "romanian",   new[] { "罗马尼亚", "羅馬尼亞", "ルーマニア", "루마니아", "Romanian", "roumain", "rumänisch", "rumano", "rumuński", "romeno", "румынский" } },
+            { "russian",    new[] { "俄罗斯", "俄羅斯", "ロシア", "러시아", "Russian", "russe", "russisch", "ruso", "rosyjski", "russo", "русский" } },
+            { "spanish",    new[] { "西班牙", "西班牙", "スペイン", "스페인", "Spanish", "espagnol", "spanisch", "español", "hiszpański", "espanhol", "испанский" } },
+            { "swahili",    new[] { "斯瓦希里", "史瓦希利", "スワヒリ", "스와힐리", "Swahili", "swahili", "Swahili", "suajili", "suahili", "suaíli", "суахили" } },
+            { "thai",       new[] { "泰国", "泰國", "タイ", "태국", "Thai", "thaï", "thailändisch", "tailandés", "tajski", "tailandês", "тайский" } },
+            { "turkish",    new[] { "土耳其", "土耳其", "トルコ", "터키", "Turkish", "turc", "türkisch", "turco", "turecki", "turco", "турецкий" } },
+            { "ukrainian",  new[] { "乌克兰", "烏克蘭", "ウクライナ", "우크라이나", "Ukrainian", "ukrainien", "ukrainisch", "ucraniano", "ukraiński", "ucraniano", "украинский" } },
+            { "vietnamese", new[] { "越南", "越南", "ベトナム", "베트남", "Vietnamese", "vietnamien", "vietnamesisch", "vietnamita", "wietnamski", "vietnamita", "вьетнамский" } },
+            { "yoruba",     new[] { "约鲁巴", "約魯巴", "ヨルバ", "요루바", "Yoruba", "yoruba", "Yoruba", "yoruba", "joruba", "iorubá", "йоруба" } }
         };
 
         public static int LanguageIndex()
         {
-            string lang = NameCultureEngine.CurrentLanguageFolder;
-            if (string.IsNullOrEmpty(lang)) return 4;
-            if (lang.StartsWith("ChineseTraditional", StringComparison.OrdinalIgnoreCase)) return 1;
-            if (lang.StartsWith("Chinese", StringComparison.OrdinalIgnoreCase)) return 0;
-            if (lang.StartsWith("Japanese", StringComparison.OrdinalIgnoreCase)) return 2;
-            if (lang.StartsWith("Korean", StringComparison.OrdinalIgnoreCase)) return 3;
-            return 4;
+            return UiText.LanguageIndex();
         }
 
-        private static string Pick(string[] arr, string fallback)
-        {
-            if (arr == null) return fallback;
-            int i = LanguageIndex();
-            if (i >= 0 && i < arr.Length && !string.IsNullOrEmpty(arr[i])) return arr[i];
-            return fallback;
-        }
-
-        public static string MixedLabel { get { return Pick(MixedLabels, "全国混用"); } }
-        public static string PickerTitle { get { return Pick(PickerTitles, "Choose name culture"); } }
-        public static string SearchHint { get { return Pick(SearchHints, "Search…"); } }
-        public static string NoMatchText { get { return Pick(NoMatchTexts, "No matching culture"); } }
-        public static string CloseText { get { return Pick(CloseTexts, "Close"); } }
-        public static string ScopedNotice { get { return Pick(ScopedNotices, "Applies to this rename only."); } }
-        public static string GlobalToggleLabel { get { return Pick(GlobalToggles, "Also set as global default"); } }
-        public static string ScopedPrefix { get { return Pick(ScopedPrefixes, "This: "); } }
-        public static string GlobalPrefix { get { return Pick(GlobalPrefixes, "Culture: "); } }
-        public static string NotesTitle { get { return Pick(NotesTitles, "Notes"); } }
-        public static string NotesBody { get { return Pick(NotesBodies, ""); } }
+        public static string MixedLabel { get { return UiText.T("picker.mixed"); } }
+        public static string PickerTitle { get { return UiText.T("picker.title"); } }
+        public static string SearchHint { get { return UiText.T("picker.search"); } }
+        public static string NoMatchText { get { return UiText.T("picker.nomatch"); } }
+        public static string CloseText { get { return UiText.T("picker.close"); } }
+        public static string ScopedNotice { get { return UiText.T("picker.scopedNotice"); } }
+        public static string GlobalToggleLabel { get { return UiText.T("picker.globalToggle"); } }
+        public static string ScopedPrefix { get { return UiText.T("picker.scopedPrefix"); } }
+        public static string GlobalPrefix { get { return UiText.T("picker.globalPrefix"); } }
 
         public static string DisplayName(string id, NameCulture c)
         {
@@ -117,6 +79,7 @@ namespace MicvChanChineseNames
             {
                 int i = LanguageIndex();
                 if (i >= 0 && i < arr.Length && !string.IsNullOrEmpty(arr[i])) return arr[i];
+                if (arr.Length > UiText.En && !string.IsNullOrEmpty(arr[UiText.En])) return arr[UiText.En];
             }
             if (c != null && !string.IsNullOrEmpty(c.DisplayName)) return c.DisplayName;
             return id ?? "";
@@ -142,20 +105,7 @@ namespace MicvChanChineseNames
             return order;
         }
 
-        public static string SettingsCategoryName
-        {
-            get
-            {
-                switch (LanguageIndex())
-                {
-                    case 1: return "名字文化";
-                    case 2: return "名前文化";
-                    case 3: return "이름 문화";
-                    case 4: return "Name Culture";
-                    default: return "名字文化";
-                }
-            }
-        }
+        public static string SettingsCategoryName { get { return UiText.T("category"); } }
     }
 
     /// <summary>带搜索与滚动条的文化选择窗；设置页和游戏内改名对话框共用。</summary>
