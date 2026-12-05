@@ -126,6 +126,15 @@ namespace MicvChanChineseNames
             }
 
             list.GapLine();
+            Text.Font = GameFont.Tiny;
+            Color noteColor = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, 0.72f);
+            list.Label(CultureCatalog.NotesTitle);
+            list.Label(CultureCatalog.NotesBody);
+            GUI.color = noteColor;
+            Text.Font = GameFont.Small;
+
+            list.GapLine();
             list.Label("兼容模式（旧的读音音译，默认关闭）：");
             list.CheckboxLabeled("新生成的小人：名字按读音写成汉字", ref Settings.convertGenerated,
                 "仅当上面的文化引擎关闭时生效：Frankie → 弗兰基、Ayaka → 绫香。");

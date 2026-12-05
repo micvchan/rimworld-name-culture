@@ -70,6 +70,14 @@ namespace MicvChanChineseNames
         };
         private static readonly string[] ScopedPrefixes = { "本次：", "本次：", "今回：", "이번：", "This: " };
         private static readonly string[] GlobalPrefixes = { "文化：", "文化：", "文化：", "문화：", "Culture: " };
+        private static readonly string[] NotesTitles     = { "注意事项", "注意事項", "注意", "주의", "Notes" };
+        private static readonly string[] NotesBodies     = {
+            "· 改名窗口里的「文化」按钮只管这一次改名：骰子照你选的文化出名字，全局默认不变。\n· 只有勾了「同时设为全局默认」，才会写进全局，之后所有新生成的小人都用那一国。\n· 平时显示「全国混用」= 每次从各国随机取一个文化。",
+            "· 改名視窗裡的「文化」按鈕只管這一次改名：骰子照你選的文化出名字，全域預設不變。\n· 只有勾了「同時設為全域預設」，才會寫進全域，之後所有新生成的小人都用那一國。\n· 平時顯示「全國混用」= 每次從各國隨機取一個文化。",
+            "・改名画面の「文化」ボタンは今回の改名にだけ効く。サイコロは選んだ文化で名前を出し、全体の既定は変わらない。\n・「全体の既定にもする」を入れたときだけ全体設定に書き込まれ、以後の小人はすべてその国になる。\n・通常表示の「各国混用」は毎回ランダムに一国を選ぶ。",
+            "· 개명 창의 「문화」 버튼은 이번 개명에만 적용된다. 주사위는 고른 문화로 이름을 만들고 전역 기본값은 그대로다.\n· 「전역 기본값으로도 설정」을 체크해야 전역에 저장되고, 이후 모든 폰이 그 나라를 쓴다.\n· 평소 표시되는 「여러 국가 혼용」은 매번 무작위로 한 나라를 고른다.",
+            "· The Culture button in the rename dialog affects that rename only: the dice use the culture you picked and the global default stays as it is.\n· Only ticking \"Also set as global default\" writes it globally, and every pawn generated afterwards uses that country.\n· \"Multi-country mix\" means one culture is drawn at random each time."
+        };
 
         public static int LanguageIndex()
         {
@@ -99,6 +107,8 @@ namespace MicvChanChineseNames
         public static string GlobalToggleLabel { get { return Pick(GlobalToggles, "Also set as global default"); } }
         public static string ScopedPrefix { get { return Pick(ScopedPrefixes, "This: "); } }
         public static string GlobalPrefix { get { return Pick(GlobalPrefixes, "Culture: "); } }
+        public static string NotesTitle { get { return Pick(NotesTitles, "Notes"); } }
+        public static string NotesBody { get { return Pick(NotesBodies, ""); } }
 
         public static string DisplayName(string id, NameCulture c)
         {
