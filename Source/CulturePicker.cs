@@ -53,7 +53,7 @@ namespace MicvChanChineseNames
             { "yoruba",     new[] { "约鲁巴",   "約魯巴",   "ヨルバ",       "요루바",     "Yoruba" } }
         };
 
-        private static readonly string[] MixedLabels    = { "全球混合",   "全球混合",   "世界中ミックス", "전 세계 혼합", "World mix" };
+        private static readonly string[] MixedLabels    = { "全国混用",   "全國混用",   "各国混用",       "여러 국가 혼용", "Multi-country mix" };
         private static readonly string[] PickerTitles   = { "选择名字文化", "選擇名字文化", "名前文化を選ぶ", "이름 문화 선택", "Choose name culture" };
         private static readonly string[] SearchHints    = { "搜索国家 / 文化…", "搜尋國家 / 文化…", "国・文化を検索…", "국가 / 문화 검색…", "Search country / culture…" };
         private static readonly string[] NoMatchTexts   = { "没有匹配的文化", "沒有匹配的文化", "一致する文化がない", "일치하는 문화 없음", "No matching culture" };
@@ -90,7 +90,7 @@ namespace MicvChanChineseNames
             return fallback;
         }
 
-        public static string MixedLabel { get { return Pick(MixedLabels, "全球混合"); } }
+        public static string MixedLabel { get { return Pick(MixedLabels, "全国混用"); } }
         public static string PickerTitle { get { return Pick(PickerTitles, "Choose name culture"); } }
         public static string SearchHint { get { return Pick(SearchHints, "Search…"); } }
         public static string NoMatchText { get { return Pick(NoMatchTexts, "No matching culture"); } }
@@ -165,7 +165,7 @@ namespace MicvChanChineseNames
         private string current;
         private Vector2 scroll;
 
-        /// <param name="current">当前选中的文化 id，"mixed" 表示全球混合。</param>
+        /// <param name="current">当前选中的文化 id，"mixed" 表示全国混用。</param>
         /// <param name="notice">列表上方的一行提示；null 表示不显示。</param>
         /// <param name="showGlobalToggle">是否显示「同时设为全局默认」勾选框。</param>
         /// <param name="onPick">选中回调：文化 id + 是否同时写全局。</param>

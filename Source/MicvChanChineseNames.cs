@@ -19,7 +19,7 @@ namespace MicvChanChineseNames
 
         // 新版：按文化池生成名字（姓与名同文化），文字随游戏语言
         public bool useCultureEngine = true;
-        /// <summary>"mixed" = 全球混合；"single" = 固定某个文化</summary>
+        /// <summary>"mixed" = 全国混用；"single" = 固定某个文化</summary>
         public string cultureMode = "mixed";
         public string preferredCulture = "japanese";
 
@@ -121,7 +121,7 @@ namespace MicvChanChineseNames
                 if (list.ButtonText("选择名字文化（可搜索、可滚动，共 "
                         + (NameCultureEngine.UsableCultureIds().Count + 1) + " 项）"))
                     Settings.OpenPicker();
-                list.Label("「全球混合」= 每次随机一个文化；点具体国家 = 骰子固定出那一国的名字。"
+                list.Label("「全国混用」= 每次随机一个文化；点具体国家 = 骰子固定出那一国的名字。"
                     + "\n游戏里给小人改名时，骰子右边也有同一个按钮，不用回这里。");
             }
 
